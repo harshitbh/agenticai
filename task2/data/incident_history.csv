@@ -1,0 +1,3 @@
+incident_id,symptoms_reported,resolving_team,root_cause,resolution
+INC-101,"Checkout failing at the payment step; customers see ""Something went wrong""",Payments backend,"Payment configuration deployed with a wrong setting","Rolled back the latest payment release"
+INC-087,Customers charged twice for one order,Payments backend,Duplicate payment requests after a timeout,"Fixed the duplicate request handling and refunded affected customers"

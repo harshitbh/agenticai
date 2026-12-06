@@ -1,0 +1,3 @@
+team,owns,typical_symptoms_reported,on_call_contact,escalation_channel
+Payments backend,"Payment processing, checkout, refunds","Checkout fails or shows an error at the payment step; card payments declined; customers charged twice; refund not received; orders stuck at payment",payments-oncall@shopnow.example,#payments-oncall
+Catalog and search,"Product listings, search, recommendations","Search returns nothing or the wrong results; products missing or showing the wrong price or image; recommendations look broken",catalog-oncall@shopnow.example,#catalog-search

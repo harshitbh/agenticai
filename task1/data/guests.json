@@ -1,0 +1,7 @@
+[
+  {"id":"G001","name":"Alex Morgan","room":"305","check_in":"2026-11-27","checkout":"2026-11-30","status":"checked-in"},
+  {"id":"G002","name":"Olivia Bennett","room":"204","check_in":"2026-12-02","checkout":"2026-12-05","status":"booked"},
+  {"id":"G003","name":"Ethan Parker","room":"101","check_in":"2026-11-20","checkout":"2026-11-25","status":"checked-out"},
+  {"id":"G004","name":"Sophia Carter","room":"210","check_in":"2026-11-28","checkout":"2026-12-01","status":"checked-in"},
+  {"id":"G005","name":"Liam Brooks","room":"112","check_in":"2026-11-29","checkout":"2026-12-02","status":"booked"}
+]

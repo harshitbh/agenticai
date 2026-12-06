@@ -1,0 +1,10 @@
+[
+  {"id":"M1","name":"Veg Sandwich","price":120,"allergens":["gluten","dairy"],"stock":10},
+  {"id":"M2","name":"Coffee","price":60,"allergens":["dairy"],"stock":25},
+  {"id":"M3","name":"Peanut Butter Toast","price":90,"allergens":["peanuts","gluten"],"stock":8},
+  {"id":"M4","name":"Pancakes","price":150,"allergens":["gluten","egg","dairy"],"stock":5},
+  {"id":"M5","name":"Paneer Wrap","price":150,"allergens":["gluten","dairy"],"stock":0},
+  {"id":"M6","name":"Garlic Bread","price":120,"allergens":["gluten","dairy"],"stock":12},
+  {"id":"M7","name":"Margherita Pizza","price":240,"allergens":["gluten","dairy"],"stock":6},
+  {"id":"M8","name":"Classic Tomato Pasta","price":170,"allergens":["gluten"],"stock":8}
+]

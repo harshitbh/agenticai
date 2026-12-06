@@ -1,0 +1,8 @@
+langchain>=1.0
+langgraph
+langchain-mcp-adapters
+mcp
+langchain-openai
+fastapi>=0.165,<0.166
+uvicorn
+pytest
