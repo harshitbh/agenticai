@@ -13,6 +13,33 @@ ALL = [T(name=n) for n in ["get_booking", "request_booking_action", "get_menu", 
 G = dict(guest_id="G001", room="305")
 
 
+# 0. model provider configuration
+def test_create_model_uses_openai_settings(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    assert app.create_model().model_name == "test-model"
+
+
+def test_create_model_uses_lmstudio_settings(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "lmstudio")
+    monkeypatch.setenv("LMSTUDIO_MODEL", "local-test-model")
+    monkeypatch.setenv("LMSTUDIO_URL", "http://localhost:4321/v1")
+
+    model = app.create_model()
+    assert model.model_name == "local-test-model"
+    assert model.openai_api_base == "http://localhost:4321/v1"
+
+
+def test_create_model_requires_openai_key(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    with pytest.raises(RuntimeError, match="OPENAI_API_KEY is required"):
+        app.create_model()
+
+
 # 1. allow-lists
 def test_kitchen_gets_no_booking_tool():
     assert {t.name for t in pick(ALL, "kitchen")} == {"get_menu", "place_order"}

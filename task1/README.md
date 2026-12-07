@@ -4,9 +4,15 @@ Orchestrator (memory, no business tools) -> `booking_specialist` / `kitchen_spec
 -> MCP server `server.py` (4 tools over streamable HTTP, mock data in `data/`). Built with LangChain v1 `create_agent`,
 LangGraph and `langchain-mcp-adapters`. All data is mock.
 
-## Setup (LM Studio, Python 3.11+)
-1. In LM Studio load a **tool-calling instruct model** (7-8B or larger, e.g. Qwen2.5-7B-Instruct or
-   Llama-3.1-8B-Instruct). Open the Developer tab and click **Start Server** (`http://localhost:1234/v1`).
+## Setup (Python 3.11+)
+1. Copy `.env.example` to `.env` and choose a model provider:
+   - **OpenAI API:** set `LLM_PROVIDER=openai`, `LLM_MODEL` to your model name, and `OPENAI_API_KEY`.
+   - **LM Studio:** set `LLM_PROVIDER=lmstudio`, load a tool-calling instruct model, start its server, and set
+     `LMSTUDIO_MODEL` to the loaded model id. The default server URL is `http://localhost:1234/v1`;
+     override it with `LMSTUDIO_URL` if needed.
+   The `.env` file is loaded automatically. Environment variables already set in PowerShell take precedence.
+   API usage may incur provider charges; a remote API avoids local model inference but depends on your
+   network and provider latency.
 2. In PowerShell, install and test:
 ```
 pip install -r requirements.txt
@@ -19,7 +25,6 @@ python server.py                           # http://127.0.0.1:8000/mcp
 ```
 4. Terminal 2, the app (logged in as G001 / room 305; output appends to `traces.txt`):
 ```
-$env:LMSTUDIO_MODEL = "<model id shown in LM Studio>"
 $env:HOSTEL_TODAY = "2026-11-29"
 python app.py
 ```
@@ -28,9 +33,8 @@ Breakfast is 07:00-10:00, so `KITCHEN_NOW=08:00` makes the kitchen open for the 
 without that variable to see the "kitchen closed" reply.
 
 ## Web demo
-With LM Studio and the MCP server running, open a third PowerShell terminal:
+With your configured model provider and the MCP server running, open a third PowerShell terminal:
 ```
-$env:LMSTUDIO_MODEL = "<model id shown in LM Studio>"
 $env:HOSTEL_TODAY = "2026-11-29"
 python web_ui.py
 ```
@@ -41,8 +45,9 @@ delegation, specialist tool, approval, and reply events. The menu includes conti
 pancakes, tomato pasta, garlic bread, and Margherita pizza. The server binds to localhost only.
 
 ## Reference prompts
-Run R1-R7 in one session in order (R4 is two messages). Answer `y`/`n` at each `[APPROVAL]`.
-`traces.txt` records every user message, delegation, approval and reply; submit it as the trace.
+Run R1-R7 in one session in order (R4 is two messages). The completed real runs in `traces.txt`
+include the user messages, delegations, approval decisions, and replies. The order or booking action
+runs only after approval.
 
 ## Where each requirement lives
 | Requirement | Where |
@@ -63,8 +68,9 @@ $env:LIMIT_DEMO = "1"
 python app.py                       # server still running with KITCHEN_NOW=08:00
 You: Check the menu three separate times and tell me each time if the kitchen is open.
 ```
-`get_menu` is capped at 1 call per request, so the repeat is stopped and the run ends with a limit message instead of looping.
-Other caps are in `MODEL_CALLS` and `TOOL_CALLS` at the top of `app.py`.
+`get_menu` is capped at 1 call per request, and the Kitchen specialist is capped at 2 calls. The model may
+reach either limit first; show and describe the actual limit message from the run. Other caps are in
+`MODEL_CALLS` and `TOOL_CALLS` at the top of `app.py`.
 
 ## Notes
 Orders reduce stock and booking requests are recorded as `pending_action` in the server's memory only;

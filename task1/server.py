@@ -70,7 +70,8 @@ def get_menu(guest_id: str = "", room: str = "") -> dict:
 
 @mcp.tool()
 def place_order(items: list[dict], guest_id: str = "", room: str = "", dry_run: bool = False) -> dict:
-    """Order for the guest's room. items = [{"item_id":"M1","qty":1}].
+    """Submit one order for the guest's room, with every requested item in this single call.
+    Example: items = [{"item_id":"M1","qty":1},{"item_id":"M2","qty":1}].
     guest_id, room and dry_run are set by the app."""
     if not _guest(guest_id, room):
         return {"error": "Booking not found."}

@@ -1,6 +1,9 @@
 task1/.venv/
+task1/.env
+task1/DEMO.md
 task1/__pycache__/
 task1/.pytest_cache/
 __pycache__/
 .pytest_cache/
 *.py[cod]
+Sunrise Hostel Concierge (127.0.0.1_7860) - harshitbhargava_3217878_agenticai - Visual Studio Code 2026-12-07 14-13-37.mp4

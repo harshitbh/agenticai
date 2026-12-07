@@ -3,6 +3,7 @@ langgraph
 langchain-mcp-adapters
 mcp
 langchain-openai
+python-dotenv
 fastapi>=0.165,<0.166
 uvicorn
 pytest

@@ -10,14 +10,31 @@ from langchain.tools import tool, ToolRuntime
 from langchain_core.messages import ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command, interrupt
 from mcp.types import CallToolResult, TextContent
 
-# LM Studio exposes an OpenAI-compatible server (Developer tab -> Start Server).
-MODEL = ChatOpenAI(model=os.getenv("LMSTUDIO_MODEL", "local-model"),
-                   base_url=os.getenv("LMSTUDIO_URL", "http://localhost:1234/v1"),
-                   api_key="lm-studio", temperature=0)
+load_dotenv(Path(__file__).with_name(".env"))
+
+
+def create_model():
+    provider = os.getenv("LLM_PROVIDER", "lmstudio").strip().lower()
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise RuntimeError("OPENAI_API_KEY is required when LLM_PROVIDER=openai.")
+        return ChatOpenAI(model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
+                          api_key=api_key, temperature=0)
+    if provider == "lmstudio":
+        return ChatOpenAI(
+            model=os.getenv("LMSTUDIO_MODEL", os.getenv("LLM_MODEL", "local-model")),
+            base_url=os.getenv("LMSTUDIO_URL", "http://localhost:1234/v1"),
+            api_key="lm-studio", temperature=0)
+    raise ValueError(f"Unsupported LLM_PROVIDER: {provider!r}. Choose 'openai' or 'lmstudio'.")
+
+
+MODEL = create_model()
 MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
 LOG = Path(__file__).parent / "traces.txt"
 _TRACE_LISTENERS: list[Callable[[str], None]] = []
@@ -200,19 +217,28 @@ async def build_orchestrator():
     today = demo_today.isoformat()
     tomorrow = (demo_today + timedelta(days=1)).isoformat()
     only_own = ("You act only for the logged-in guest. If asked about another room or guest, refuse. "
-                "Never ask for or use ids or room numbers.")
+                "The app supplies the guest identity, so do not ask for an id or room number. You may "
+                "provide the logged-in guest's own room when asked.")
     booking = await build_specialist("booking",
         f"You are the Booking specialist. Today is {today}, tomorrow is {tomorrow}. {only_own} "
-        "get_booking shows the booking. To check in or out call request_booking_action with action "
+        "For questions about the logged-in guest's booking, call get_booking and accurately report "
+        "the requested room, dates, and status. Never disclose another guest's booking details. To "
+        "check in or out call request_booking_action with action "
         "'check-in' or 'checkout' and the time as 'YYYY-MM-DD HH:MM'. If it is unclear which action "
         "or what time, ask instead of guessing. The system refuses actions that don't fit the booking "
         "and asks the guest for approval; relay errors and rejections plainly. Never claim an action "
         "happened unless the tool confirms it.")
     kitchen = await build_specialist("kitchen",
         f"You are the Kitchen specialist. Today is {today}, tomorrow is {tomorrow}. {only_own} "
-        "get_menu shows items, ids, prices, allergens, stock and whether the kitchen is open. To order "
-        "call place_order with item ids and quantities. For any question about current kitchen status, "
-        "hours, menu, or availability, always call get_menu, even in a follow-up; never answer from "
+        "get_menu shows items, ids, prices, allergens, stock and whether the kitchen is open. When "
+        "the guest clearly asks to order named menu items, call get_menu, match the exact items and "
+        "available item ids, then call place_order exactly once with every requested item in its "
+        "items list and the requested quantity for each. Never split one guest order into multiple or "
+        "parallel place_order calls. "
+        "Do not stop after get_menu or ask for a delivery time when none was requested. A request "
+        "without an explicit future delivery time means place the order now. "
+        "For any question about current kitchen status, hours, menu, or availability, always call "
+        "get_menu, even in a follow-up; never answer from "
         "conversation memory or infer hours or stock. place_order submits an immediate order only; it "
         "cannot schedule a future delivery. Never infer or promise a delivery time from earlier messages. "
         "If a future delivery is requested, check the menu and explain that scheduling is not supported; "
@@ -233,12 +259,13 @@ async def build_orchestrator():
             "request spans both). A request combining checkout and breakfast requires both specialists. "
             "For any current booking, menu, kitchen-hours, or item-availability fact, delegate to the "
             "relevant specialist instead of answering from conversation memory. Specialists can't see "
-            "the chat, so write complete instructions with absolute dates/times only when the guest "
-            "explicitly gave a time. Never infer an order delivery time from earlier messages. If the "
-            "guest asks to order without a delivery time, ask the kitchen specialist to place it now. "
+            "the chat, so write self-contained instructions. Convert relative booking times to absolute "
+            "dates only when the guest explicitly gave a time. Never add a date or delivery time to an "
+            "order unless the guest requested it. If the guest asks to order without a future delivery "
+            "time, ask the kitchen specialist to place it now. "
             "If the guest explicitly requests a future delivery time, let the specialist explain that "
-            "scheduling is unsupported. "
-            "absolute dates/times. Ask the guest if a request is unclear. Politely decline unrelated "
+            "scheduling is unsupported and do not place the order now. Ask the guest if a request is "
+            "unclear. Politely decline unrelated "
             "requests and requests about other rooms or guests. Combine answers into one reply. Only "
             "state an action happened if a specialist confirmed it; relay rejections plainly. Never ask "
             "for guest id or room."),
