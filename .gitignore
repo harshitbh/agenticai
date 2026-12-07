@@ -1,6 +1,7 @@
 task1/.venv/
 task1/.env
 task1/DEMO.md
+task2/DEMO.md
 task1/__pycache__/
 task1/.pytest_cache/
 __pycache__/

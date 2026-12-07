@@ -7,8 +7,8 @@ This project is an n8n workflow for a non-technical front-desk agent. It turns a
 1. Import the workflow JSON into n8n.
 2. Create the Google Sheet using the two CSV files and their exact tab names.
 3. Connect Google Sheets and an OpenAI-compatible chat model credential to the imported nodes.
-4. Run the workflow against at least two contrasting examples and record a short walkthrough.
-5. Submit the exported workflow JSON and demo video. Use the script in [`DEMO.md`](DEMO.md) to record the video.
+4. Run the workflow against at least two contrasting examples and record a short walkthrough showing tool calls, output checks, and synthetic-data redaction.
+5. Submit the exported workflow JSON and demo video.
 
 ## Setup
 
@@ -50,4 +50,3 @@ Expected recommendations can vary with model output, but team/contact must match
 - `workflow/shopnow_incident_router.json` — importable n8n workflow export.
 - `data/team_directory.csv` — sample directory rows.
 - `data/incident_history.csv` — sample past incident rows.
-- `DEMO.md` — concise video run-through and submission checklist.
