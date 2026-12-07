@@ -1,5 +1,8 @@
 # ShopNow incident router (n8n)
 
+## Git Repository
+https://github.com/harshitbh/agenticai.git
+
 This project is an n8n workflow for a non-technical front-desk agent. It turns a plain-language report into one team recommendation, the on-call contact, and a safe first action. The workflow export is in [`workflow/shopnow_incident_router.json`](workflow/shopnow_incident_router.json); the sample Google Sheets data is in [`data/`](data/).
 
 ## What to do for the assignment

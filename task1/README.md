@@ -1,5 +1,8 @@
 # Sunrise Hostel Concierge (orchestrator + 2 specialists, MCP)
 
+## Git Repository
+https://github.com/harshitbh/agenticai.git
+
 Orchestrator (memory, no business tools) -> `booking_specialist` / `kitchen_specialist` (used as tools)
 -> MCP server `server.py` (4 tools over streamable HTTP, mock data in `data/`). Built with LangChain v1 `create_agent`,
 LangGraph and `langchain-mcp-adapters`. All data is mock.
